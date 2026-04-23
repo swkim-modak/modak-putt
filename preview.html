@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Splash Preview (Modak Golf)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <link rel="icon" href="favicon_520.png" type="image/png">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; background: #222222; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
+    #unity-overlay {
+      position: fixed; inset: 0;
+      background: #222222;
+      display: flex; align-items: center; justify-content: center;
+    }
+    /* 참조(campfire) 규격: 64x64 고정, 바닥→위 fill */
+    .loader { position: relative; width: 64px; height: 64px; }
+    .loader img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; user-select: none; }
+    .loader-fill { clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%); transition: clip-path 0.18s linear; }
+
+    /* 하단 중앙 Modak Games 브랜드 로고 — 로더보다 살짝 큼 */
+    .brand-logo {
+      position: absolute; left: 50%; bottom: 32px;
+      transform: translateX(-50%);
+      width: 120px; height: auto;
+      opacity: 0.85; pointer-events: none; user-select: none;
+    }
+
+    /* 디버그 정보 (실제 빌드에는 없음) */
+    .debug {
+      position: fixed; top: 8px; left: 8px; right: 8px;
+      color: #9aa0a6; font-size: 12px; font-family: ui-monospace, Menlo, monospace;
+      display: flex; justify-content: space-between; gap: 8px; pointer-events: none;
+    }
+    .debug button { pointer-events: auto; font-size: 12px; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <div id="unity-overlay">
+    <div class="loader">
+      <img src="favicon_520.png" class="loader-bg" alt="">
+      <img src="favicon_520_fill.png" class="loader-fill" alt="">
+    </div>
+    <img src="modakgames2.png" class="brand-logo" alt="Modak Games">
+  </div>
+
+  <div class="debug">
+    <span id="sizeInfo">-</span>
+    <button onclick="replay()">Replay</button>
+  </div>
+
+  <script>
+    var fillImg = document.querySelector('.loader-fill');
+    var sizeInfo = document.getElementById('sizeInfo');
+    var progress = 0;
+    var startTime = performance.now();
+    var DURATION = 3500; // ms — 전체 0→1 속도
+
+    function tick(now) {
+      var t = Math.min(1, (now - startTime) / DURATION);
+      // ease-in-out 스런 느낌
+      var eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      var top = ((1 - eased) * 100).toFixed(2);
+      fillImg.style.clipPath = 'polygon(0 ' + top + '%, 100% ' + top + '%, 100% 100%, 0 100%)';
+      updateSizeInfo();
+      if (t < 1) requestAnimationFrame(tick);
+    }
+
+    function updateSizeInfo() {
+      var loader = document.querySelector('.loader');
+      var rect = loader.getBoundingClientRect();
+      sizeInfo.textContent = 'viewport ' + window.innerWidth + 'x' + window.innerHeight +
+        ' | loader ' + Math.round(rect.width) + 'px';
+    }
+
+    function replay() {
+      startTime = performance.now();
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', updateSizeInfo);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
